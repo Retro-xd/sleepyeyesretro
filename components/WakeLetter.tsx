@@ -86,10 +86,6 @@ export function WakeLetter() {
               <dt>Stack</dt>
               <dd>React, Next.js, TypeScript, React Native, Supabase</dd>
             </dl>
-            <p className="wake__cue">
-              <ArrowDown size={14} aria-hidden="true" />
-              Drag the orb. It likes being poked.
-            </p>
           </div>
         </div>
       </div>

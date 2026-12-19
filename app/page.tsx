@@ -23,11 +23,7 @@ export default function Home() {
     <>
       <WakeLetter />
 
-      <div className="wrap">
-        <div className="cut" aria-hidden="true">
-          <span>the note continues below</span>
-        </div>
-      </div>
+      
 
       <Plate id="intro" no="01" label="The short version" note="hello from the margin.">
         <h2 className="plate__head">
