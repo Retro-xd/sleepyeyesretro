@@ -1,160 +1,123 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, MoveRight } from "lucide-react";
+import { ArrowUpRight, Copy, Check } from "lucide-react";
 
 import { ContactSection } from "@/components/ContactSection";
-import { HeroScene } from "@/components/HeroScene";
-import { ProjectCard } from "@/components/ProjectCard";
+import { Plate } from "@/components/Plate";
+import { WakeLetter } from "@/components/WakeLetter";
+import { WorkIndex } from "@/components/WorkIndex";
 import { projects } from "@/lib/projects";
 
 const skillGroups = [
-  {
-    title: "Frontend",
-    items: ["React", "Next.js", "TypeScript", "Tailwind"],
-  },
-  {
-    title: "Mobile",
-    items: ["React Native", "Expo", "Product flows"],
-  },
-  {
-    title: "Backend",
-    items: ["Supabase", "PostgreSQL", "REST APIs"],
-  },
-  {
-    title: "Design",
-    items: ["UI systems", "Interaction", "Motion"],
-  },
+  { name: "Frontend", count: "01", items: ["React", "Next.js", "TypeScript", "Tailwind"] },
+  { name: "Mobile", count: "02", items: ["React Native", "Expo", "Product flows"] },
+  { name: "Backend", count: "03", items: ["Supabase", "PostgreSQL", "REST APIs"] },
+  { name: "Design", count: "04", items: ["UI systems", "Interaction", "Motion"] },
 ];
 
+const tilts = ["-2.5deg", "1.6deg", "-1.2deg", "2.2deg", "-1.8deg", "1.1deg", "-0.9deg", "2.4deg", "-1.5deg", "0.8deg", "-2deg", "1.4deg"];
+
 export default function Home() {
+  const rest = skillGroups[0].items.concat(skillGroups[1].items, skillGroups[2].items, skillGroups[3].items);
+
   return (
-    <div className="mx-auto max-w-[1400px] px-4 md:px-8">
-      <section className="flex min-h-[100vh] items-center pb-14 pt-28 md:pt-32">
-        <div className="grid w-full gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-          <div>
-            <p className="section-label">sleepyeyesretro / creative developer</p>
-            <div className="mt-6">
-              <span className="block text-[clamp(3.6rem,9vw,9rem)] leading-[0.78] tracking-[-0.09em] text-zinc-900">
-                build
-              </span>
-              <span className="block text-[clamp(3.2rem,7vw,7.6rem)] leading-[0.82] tracking-[-0.09em] text-zinc-500">
-                weirdly
-              </span>
-              <span className="block text-[clamp(3.2rem,7vw,7.6rem)] leading-[0.82] tracking-[-0.09em] text-zinc-900">
-                good
-              </span>
-              <span className="block text-[clamp(3.2rem,7vw,7.6rem)] leading-[0.82] tracking-[-0.09em] text-[#d9825a]">
-                digital
-              </span>
-              <span className="block text-[clamp(3.2rem,7vw,7.6rem)] leading-[0.82] tracking-[-0.09em] text-zinc-900">
-                things.
-              </span>
-            </div>
+    <>
+      <WakeLetter />
 
-            <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Link
-                href="/work"
-                className="button-pill bg-zinc-900 text-zinc-50"
-              >
-                View work <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/about"
-                className="button-pill border border-zinc-900/15 bg-white/40 text-zinc-700"
-              >
-                About me <MoveRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-
-          <HeroScene />
+      <div className="wrap">
+        <div className="cut" aria-hidden="true">
+          <span>the note continues below</span>
         </div>
-      </section>
+      </div>
 
-      <section id="intro" className="pb-20 pt-10 md:pb-28">
-        <div className="grid gap-8 md:grid-cols-[0.7fr_1.3fr] md:items-start">
-          <div className="relative h-56 md:min-h-[430px]">
-            <p className="section-label absolute left-0 top-14 z-10 md:top-0">01 / Introduction</p>
-            <span
-              className="hello-wave absolute left-0 right-auto top-[5rem] flex h-32 w-auto items-center justify-start text-[7.5rem] leading-none md:inset-0 md:h-full md:w-full md:justify-center md:text-[15rem]"
-              role="img"
-              aria-label="Waving hand"
-            >
-              👋
-            </span>
-          </div>
-          <div className="space-y-6">
-            <p className="max-w-[800px] text-3xl leading-[1.08] tracking-[-0.06em] text-zinc-900 md:text-5xl">
-              I design and build digital products that feel as considered as the ideas behind them. My work balances product thinking, visual clarity, and precise interaction design.
-            </p>
-            <div className="grid gap-6 pt-4 md:grid-cols-2">
-              <div className="rounded-[1.7rem] border border-zinc-900/10 bg-white/60 p-5">
-                <p className="text-[0.58rem] uppercase tracking-[0.24em] text-zinc-500">Approach</p>
-                <p className="mt-4 text-base leading-7 text-zinc-600">
-                  Product strategy, editorial design, and interface craftsmanship shaped around user behavior.
-                </p>
-              </div>
-              <div className="rounded-[1.7rem] border border-zinc-900/10 bg-white/60 p-5">
-                <p className="text-[0.58rem] uppercase tracking-[0.24em] text-zinc-500">Focus</p>
-                <p className="mt-4 text-base leading-7 text-zinc-600">
-                  Clear systems, delightful motion, and interfaces that help people understand without friction.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Plate id="intro" no="01" label="The short version" note="hello from the margin.">
+        <h2 className="plate__head">
+          I like building things that are useful, good-looking, and <em>slightly more interesting</em> than they need to be.
+        </h2>
+        <p className="plate__prose">
+          I design and build digital products that feel as considered as the ideas behind them. My work balances product thinking, visual clarity, and precise
+          interaction design, whether that lands on a responsive web experience or a mobile app.
+        </p>
+        <p className="plate__prose">
+          I’m particularly drawn to projects where I can have a hand in more than just the code: understanding the idea, figuring out the user flow, shaping the
+          interface, and then building it.{" "}
+          <Link href="/about" className="link-line font-medium text-ink">
+            More about me
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        </p>
+      </Plate>
 
-      <section id="work" className="pb-20 md:pb-28">
-        <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="section-label">02 / Selected work</p>
-            <h2 className="mt-4 text-4xl tracking-[-0.08em] md:text-6xl">A few projects with substance.</h2>
-          </div>
-          <Link href="/work" className="button-pill border border-zinc-900/10 bg-white/50 text-zinc-700">
-            See all work <ArrowUpRight className="h-4 w-4" />
+      <Plate id="work" no="02" label="Selected work" note="pick one. they don’t bite.">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 className="plate__head !max-w-none">A few projects with substance.</h2>
+          <Link href="/work" className="link-line text-[0.86rem] font-medium">
+            All work, with pictures
+            <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
         </div>
+        <WorkIndex projects={projects} />
+      </Plate>
 
-        <div className="space-y-20">
-          {projects.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
-          ))}
-        </div>
-      </section>
-
-      <section className="pb-20 md:pb-28">
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="rounded-[2rem] border border-zinc-900/10 bg-[#1a1a1a] p-7 text-zinc-100 md:p-8">
-            <p className="section-label text-zinc-400">03 / Now</p>
-            <h3 className="mt-4 max-w-sm text-3xl tracking-[-0.07em] md:text-4xl">Building, learning, and refining the details.</h3>
-            <div className="mt-8 space-y-6 text-zinc-300">
-              <p>
-                <span className="block text-[0.6rem] uppercase tracking-[0.24em] text-zinc-500">Currently</span>
-                Exploring richer product storytelling and motion for digital interfaces.
+      <Plate id="night" no="03" label="After dark" note="the lights are on. mostly.">
+        <div className="grid gap-6">
+          <div className="board">
+            <div className="chalk flex h-full flex-col">
+              <p className="voice text-[1.05rem] italic" style={{ color: "var(--chalk-accent)" }}>
+                Currently, at 2 a.m.
               </p>
-              <p>
-                <span className="block text-[0.6rem] uppercase tracking-[0.24em] text-zinc-500">Learning</span>
-                More advanced interaction patterns, motion systems, and product strategy.
-              </p>
+              <h2 className="mt-4 max-w-[18ch] text-[clamp(1.9rem,3vw,2.7rem)] leading-[1.02] tracking-[-0.02em]">
+                Building, learning, and refining the details.
+              </h2>
+              <div className="tally mt-8">
+                <div className="tally__row">
+                  <span className="tally__key">building</span>
+                  <span className="tally__val">
+                    Richer product storytelling and motion for digital interfaces.<span className="tally__dot">✦</span>
+                  </span>
+                </div>
+                <div className="tally__row">
+                  <span className="tally__key">learning</span>
+                  <span className="tally__val">
+                    Advanced interaction patterns, motion systems, and product strategy.<span className="tally__dot" style={{ animationDelay: "1.2s" }}>✦</span>
+                  </span>
+                </div>
+                <div className="tally__row">
+                  <span className="tally__key">recharging</span>
+                  <span className="tally__val">
+                    Anime, manga, and the occasional video game.<span className="tally__dot" style={{ animationDelay: "2s" }}>✦</span>
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {skillGroups.map((group) => (
-              <div key={group.title} className="rounded-[1.8rem] border border-zinc-900/10 bg-white/60 p-6">
-                <p className="section-label">{group.title}</p>
-                <ul className="mt-6 space-y-3 text-lg leading-7 text-zinc-700">
-                  {group.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+          <div className="desk">
+            <p className="text-[0.84rem] text-soft">
+              <span className="voice text-[1.5rem] text-ink">The workbench.</span> Tools I reach for without thinking.
+            </p>
+            <div className="desk__tools mt-5">
+              {rest.map((tool, index) => (
+                <span key={tool} className="tool" style={{ "--tilt": tilts[index % tilts.length] } as React.CSSProperties}>
+                  {tool}
+                </span>
+              ))}
+            </div>
+            <div className="desk__groups mt-7">
+              {skillGroups.map((group) => (
+                <div key={group.name} className="desk__group">
+                  <div className="desk__name">
+                    <em>{group.name}</em>
+                    <span>{group.items.length} tools</span>
+                  </div>
+                  <p className="mt-2 text-[0.9rem] leading-relaxed text-soft">{group.items.join(", ")}.</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </section>
+      </Plate>
 
       <ContactSection />
-    </div>
+    </>
   );
 }

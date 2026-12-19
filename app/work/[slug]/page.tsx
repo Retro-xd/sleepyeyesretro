@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 
@@ -19,13 +19,11 @@ export async function generateMetadata({
   const project = projects.find((item) => item.slug === slug);
 
   if (!project) {
-    return {
-      title: "Project not found",
-    };
+    return { title: "Project not found" };
   }
 
   return {
-    title: `${project.title} | SleepyEyesRetro`,
+    title: project.title,
     description: project.description,
   };
 }
@@ -47,68 +45,106 @@ export default async function WorkProjectPage({
   const nextProject = projects[(currentIndex + 1) % projects.length];
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 pb-24 pt-24 md:px-8 md:pt-32">
-      <Link href="/work" className="button-pill border border-zinc-900/10 bg-white/50 text-zinc-700">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to work
-      </Link>
+    <article>
+      <header className="pb-10 pt-32 md:pt-44">
+        <div className="wrap">
+          <Link href="/work" className="link-line text-[0.86rem] font-medium">
+            <ArrowLeft size={14} aria-hidden="true" /> All work
+          </Link>
 
-      <div className="mt-10 grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-end">
-        <div>
-          <p className="section-label">{project.category} / {project.year}</p>
-          <h1 className="mt-4 text-5xl tracking-[-0.08em] md:text-7xl">{project.title}</h1>
-        </div>
-        <p className="max-w-xl text-lg leading-8 text-zinc-600">{project.summary}</p>
-      </div>
-
-      <div className="mt-12 overflow-hidden rounded-[2rem] border border-zinc-900/10 bg-white/50 shadow-[0_24px_80px_rgba(24,24,27,0.06)]">
-        <div className="relative aspect-[40/27] bg-[#ece9e3]">
-          <Image
-            src={project.image}
-            alt={project.imageAlt}
-            fill
-            priority
-            sizes="(min-width: 1400px) 1344px, calc(100vw - 32px)"
-            className="object-cover object-top"
-          />
-        </div>
-      </div>
-
-      <section className="mt-16 md:mt-20">
-        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="section-label">Project overview</p>
-            <h2 className="mt-3 text-3xl tracking-[-0.06em] md:text-4xl">What you’ll find on the site</h2>
-          </div>
-          <a
-            href={project.url}
-            target="_blank"
-            rel="noreferrer"
-            className="button-pill border border-zinc-900/10 bg-white/60 text-zinc-800 hover:bg-zinc-900 hover:text-white"
-          >
-            Visit live site <ArrowUpRight className="h-4 w-4" />
-          </a>
-        </div>
-        <div className="grid gap-8 border-t border-zinc-900/10 md:grid-cols-3">
-          {project.highlights.map((highlight, index) => (
-            <div key={highlight.label} className="border-b border-zinc-900/10 py-5 md:border-b-0">
-              <p className="section-label">0{index + 1} / {highlight.label}</p>
-              <p className="mt-4 max-w-sm text-base leading-7 text-zinc-600">{highlight.value}</p>
+          <div className="mt-10 grid gap-8 md:mt-14 md:grid-cols-[1.25fr_0.75fr] md:items-end">
+            <div>
+              <p className="voice text-[1.15rem] italic text-soft">
+                {project.category}, <span className="not-italic font-form text-[0.86rem] font-medium">{project.year}</span>
+              </p>
+              <h1 className="display-2 mt-3">{project.title}</h1>
             </div>
-          ))}
+            <p className="t-body max-w-[40ch] text-soft md:justify-self-end">{project.summary}</p>
+          </div>
+
+          <dl className="case-hero__meta mt-12">
+            <div>
+              <dt>Role</dt>
+              <dd>{project.role}</dd>
+            </div>
+            <div>
+              <dt>Built with</dt>
+              <dd>{project.stack.join(", ")}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>
+                <a href={project.url} target="_blank" rel="noreferrer" className="link-line">
+                  Live on the web <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              </dd>
+            </div>
+          </dl>
+
+          <figure className="swap-frame mt-10 aspect-[40/27]">
+            <Image
+              src={project.image}
+              alt={project.imageAlt}
+              fill
+              priority
+              sizes="(min-width: 1200px) 1150px, calc(100vw - 2 * var(--gutter))"
+              className="swap-frame__img"
+            />
+          </figure>
+        </div>
+      </header>
+
+      <section className="pb-16 pt-6 md:pb-24">
+        <div className="wrap">
+          <div className="grid gap-8 md:grid-cols-[0.8fr_2.2fr] md:gap-0">
+            <p className="voice text-[1.15rem] italic text-soft md:pr-8">What I built</p>
+            <div>
+              <p className="voice text-[clamp(1.7rem,3.3vw,2.75rem)] leading-[1.12] balance">{project.contribution}</p>
+
+              {project.proof ? (
+                <div className="board mt-10 inline-flex flex-wrap items-baseline gap-x-5 gap-y-1 !px-7 !py-5">
+                  <span className="chalk voice text-[clamp(2.2rem,4vw,3.4rem)] leading-none" style={{ color: "var(--chalk-accent)" }}>
+                    {project.proof.value}
+                  </span>
+                  <span className="chalk text-[0.92rem]" style={{ maxWidth: "26ch" }}>
+                    {project.proof.label}
+                  </span>
+                </div>
+              ) : null}
+
+              <div className="highlight-grid mt-12">
+                {project.highlights.map((highlight) => (
+                  <div key={highlight.label}>
+                    <h3>{highlight.label}</h3>
+                    <p>{highlight.value}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-14 flex flex-wrap items-center gap-3 md:mt-20">
+            <a href={project.url} target="_blank" rel="noreferrer" className="btn btn-solid">
+              Visit the live site
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <Link href="/#contact" className="btn btn-ghost">
+              Start a project like this
+            </Link>
+          </div>
+
+          <nav aria-label="More projects" className="pager mt-20">
+            <Link href={`/work/${previousProject.slug}`}>
+              <small>Previous: {previousProject.category}</small>
+              <span>{previousProject.title}</span>
+            </Link>
+            <Link href={`/work/${nextProject.slug}`}>
+              <small>Next: {nextProject.category}</small>
+              <span>{nextProject.title}</span>
+            </Link>
+          </nav>
         </div>
       </section>
-
-      <div className="mt-16 flex flex-col gap-8 border-t border-zinc-900/10 pt-8 md:mt-20 md:flex-row md:items-center md:justify-between">
-        <p className="section-label">More selected work</p>
-        <div className="flex flex-wrap gap-3">
-          <Link href={`/work/${previousProject.slug}`} className="button-pill border border-zinc-900/10 bg-white/60 text-zinc-800">
-            <ArrowLeft className="h-3.5 w-3.5" /> {previousProject.title}
-          </Link>
-          <Link href={`/work/${nextProject.slug}`} className="button-pill bg-zinc-900 text-white">
-            {nextProject.title} <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-      </div>
-    </div>
+    </article>
   );
 }
