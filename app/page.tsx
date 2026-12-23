@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Copy, Check } from "lucide-react";
 
 import { ContactSection } from "@/components/ContactSection";
+import { LateNightNote } from "@/components/LateNightNote";
 import { Plate } from "@/components/Plate";
 import { WakeLetter } from "@/components/WakeLetter";
 import { WorkIndex } from "@/components/WorkIndex";
@@ -58,9 +59,7 @@ export default function Home() {
         <div className="grid gap-6">
           <div className="board">
             <div className="chalk flex h-full flex-col">
-              <p className="voice text-[1.05rem] italic" style={{ color: "var(--chalk-accent)" }}>
-                Currently, at 2 a.m.
-              </p>
+              <LateNightNote />
               <h2 className="mt-4 max-w-[18ch] text-[clamp(1.9rem,3vw,2.7rem)] leading-[1.02] tracking-[-0.02em]">
                 Building, learning, and refining the details.
               </h2>

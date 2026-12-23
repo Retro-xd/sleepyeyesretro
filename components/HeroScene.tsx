@@ -3,18 +3,26 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import * as THREE from "three";
 
+const X_AXIS = new THREE.Vector3(1, 0, 0);
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+
 /**
  * The insomniac cube: a big cube built from small cubes, each drawn as a
  * cloud of square dots. Every few seconds a handful of the small cubes push
  * outward, turn a little, then slide back and rejoin the big cube. Move the
  * pointer across it to warp the dots nearest the cursor; drag (or use the
- * arrow keys) to turn it; it follows the lights.
+ * arrow keys) to turn it freely in any direction; it follows the lights.
  */
 export function HeroScene() {
   const hostRef = useRef<HTMLDivElement>(null);
   const objectRef = useRef<THREE.Group | null>(null);
+  const orientationRef = useRef(new THREE.Quaternion());
+  const dragAxisRef = useRef(new THREE.Vector3());
+  const deltaQuatRef = useRef(new THREE.Quaternion());
   const pointerRef = useRef({ x: 0, y: 0 });
-  const dragRef = useRef({ active: false, x: 0, y: 0 });
+  const dragRef = useRef({ active: false, x: 0, y: 0, lastTime: 0, speed: 0 });
+  const burstRef = useRef({ active: false, start: 0 });
+  const rippleRef = useRef({ active: false, start: 0 });
   const hoverRef = useRef(false);
   const redrawRef = useRef<() => void>(() => {});
 
@@ -100,6 +108,8 @@ export function HeroScene() {
       uMotion: { value: 1 },
       uOverflow: { value: 0 },
       uScale: { value: 1 },
+      uBurst: { value: 0 },
+      uRipple: { value: 0 },
     };
     const material = new THREE.ShaderMaterial({
       uniforms,
@@ -115,6 +125,8 @@ export function HeroScene() {
         uniform float uMotion;
         uniform float uOverflow;
         uniform float uScale;
+        uniform float uBurst;
+        uniform float uRipple;
         uniform vec2 uPointer;
         attribute vec3 aCenter;
         attribute vec3 aNormal;
@@ -152,14 +164,24 @@ export function HeroScene() {
           // Only some groups ever leave, so the cube keeps a steady core.
           pulse *= step(clusterSeed, 0.55);
 
+          // Fast-spin burst sends every cluster outward at once, then pulls them back.
+          float burstPulse = max(pulse, uBurst * uMotion);
+
           vec3 outward = normalize(clusterCenter + vec3(0.0001));
-          float reach = 0.42 + 0.38 * cubeSeed;
-          vec3 moved = center + outward * pulse * reach;
+          float reach = mix(0.42 + 0.38 * cubeSeed, 0.82 + 0.42 * cubeSeed, uBurst);
+          vec3 moved = center + outward * burstPulse * reach;
 
           // The group turns gently as one; each small cube adds a little of its own.
           vec3 axis = normalize(vec3(sin(clusterSeed * 6.283), cos(clusterSeed * 4.7), sin(clusterSeed * 9.1) + 0.6));
-          vec3 turned = spinAround(local, axis, pulse * (0.2 + 0.3 * spinSeed));
+          vec3 turned = spinAround(local, axis, burstPulse * (0.2 + 0.3 * spinSeed + uBurst * 1.1));
           vec3 point = moved + turned;
+
+          // Double-click ripple wave radiating outward from the center.
+          float rippleActive = step(0.001, uRipple) * uMotion;
+          float radial = length(center) / 1.55;
+          float waveFront = uRipple * 1.45 - 0.15;
+          float rippleWave = exp(-pow((radial - waveFront) * 6.5, 2.0)) * rippleActive * (1.0 - smoothstep(0.75, 1.0, uRipple));
+          point += normalize(center + vec3(0.0001)) * rippleWave * 0.22;
 
           // Barely-there breathing while assembled.
           point += 0.008 * vec3(
@@ -183,23 +205,23 @@ export function HeroScene() {
 
           // Faces that point into the big cube stay invisible until their cube leaves.
           float exterior = step(0.0, dot(aNormal, normalize(center + vec3(0.0001))));
-          float faceAlpha = mix(0.0, 1.0, max(exterior, smoothstep(0.04, 0.28, pulse)));
+          float faceAlpha = mix(0.0, 1.0, max(exterior, smoothstep(0.04, 0.28, burstPulse)));
 
           float band = 0.5 + 0.5 * sin(point.x * 2.4 + point.y * 2.0 + uTime * 0.6 * uMotion);
           // Sizes follow the camera distance so the cube keeps its look at any zoom.
           float depthScale = 6.2 / max(1.0, -viewPosition.z);
-          gl_PointSize = (2.15 + pulse * 0.95 + cursorField * 1.6) * uPixelRatio * depthScale * uScale;
+          gl_PointSize = (2.15 + burstPulse * 0.95 + cursorField * 1.6 + rippleWave * 2.1) * uPixelRatio * depthScale * uScale;
 
           vec3 deep = mix(vec3(0.035, 0.04, 0.24), vec3(0.10, 0.12, 0.36), uNight);
           vec3 mid = mix(vec3(0.07, 0.15, 0.98), vec3(0.34, 0.45, 1.0), uNight);
           vec3 crest = mix(vec3(1.0, 0.68, 0.04), vec3(1.0, 0.82, 0.2), uNight);
           vec3 color = mix(deep, mid, band);
-          float crestMix = clamp(pulse * 0.7 + cursorField * 1.25, 0.0, 1.0);
+          float crestMix = clamp(burstPulse * 0.7 + uBurst * 0.65 + cursorField * 1.25 + rippleWave * 1.15, 0.0, 1.0);
           color = mix(color, crest, crestMix);
 
           vColor = color;
           vAlpha = (0.68 + 0.3 * band) * faceAlpha;
-          vWarp = cursorField;
+          vWarp = max(cursorField, rippleWave * 0.7);
         }
       `,
       fragmentShader: `
@@ -225,17 +247,59 @@ export function HeroScene() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     uniforms.uMotion.value = reduced ? 0 : 1;
 
+    const idleQuat = new THREE.Quaternion();
+    const tiltQuat = new THREE.Quaternion();
+    const orientation = orientationRef.current;
+
     const draw = (time: number) => {
       const seconds = time / 1000;
+      const now = performance.now();
       if (!reduced) uniforms.uTime.value = seconds;
       uniforms.uPointer.value.set(pointerRef.current.x, pointerRef.current.y);
       uniforms.uHover.value += ((hoverRef.current || dragRef.current.active ? 1 : 0) - uniforms.uHover.value) * (reduced ? 1 : 0.12);
       const targetNight = document.documentElement.dataset.night === "on" ? 1 : 0;
       uniforms.uNight.value += (targetNight - uniforms.uNight.value) * (reduced ? 1 : 0.07);
-      if (!reduced && !dragRef.current.active) object.rotation.y += 0.0022;
+
+      if (!reduced && burstRef.current.active) {
+        const t = (now - burstRef.current.start) / 2100;
+        if (t >= 1) {
+          burstRef.current.active = false;
+          uniforms.uBurst.value = 0;
+        } else if (t < 0.14) {
+          const k = t / 0.14;
+          uniforms.uBurst.value = 1 - Math.pow(1 - k, 3);
+        } else if (t < 0.36) {
+          uniforms.uBurst.value = 1;
+        } else {
+          const k = (t - 0.36) / 0.64;
+          uniforms.uBurst.value = 1 - (k * k * (3 - 2 * k));
+        }
+      } else if (!burstRef.current.active) {
+        uniforms.uBurst.value = 0;
+      }
+
+      if (!reduced && rippleRef.current.active) {
+        const r = (now - rippleRef.current.start) / 1050;
+        if (r >= 1) {
+          rippleRef.current.active = false;
+          uniforms.uRipple.value = 0;
+        } else {
+          uniforms.uRipple.value = r;
+        }
+      } else if (!rippleRef.current.active) {
+        uniforms.uRipple.value = 0;
+      }
+
+      if (!reduced && !dragRef.current.active) {
+        idleQuat.setFromAxisAngle(Y_AXIS, 0.0022);
+        orientation.premultiply(idleQuat).normalize();
+      }
       if (!reduced) {
-        object.rotation.x = Math.sin(time * 0.00042) * 0.1;
+        tiltQuat.setFromAxisAngle(X_AXIS, Math.sin(time * 0.00042) * 0.1);
+        object.quaternion.multiplyQuaternions(tiltQuat, orientation);
         object.position.y = Math.sin(time * 0.0007) * 0.06;
+      } else {
+        object.quaternion.copy(orientation);
       }
       renderer.render(scene, camera);
     };
@@ -296,6 +360,14 @@ export function HeroScene() {
     };
   }, []);
 
+  const rotateByScreenDelta = (dx: number, dy: number, speed: number) => {
+    const distance = Math.hypot(dx, dy);
+    if (distance === 0) return;
+    const axis = dragAxisRef.current.set(dy / distance, dx / distance, 0);
+    const delta = deltaQuatRef.current.setFromAxisAngle(axis, distance * speed);
+    orientationRef.current.premultiply(delta).normalize();
+  };
+
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
     pointerRef.current = {
@@ -303,8 +375,17 @@ export function HeroScene() {
       y: 1 - ((event.clientY - bounds.top) / bounds.height) * 2,
     };
     if (dragRef.current.active && objectRef.current) {
-      objectRef.current.rotation.y += (event.clientX - dragRef.current.x) * 0.008;
-      objectRef.current.rotation.x += (event.clientY - dragRef.current.y) * 0.008;
+      const dx = event.clientX - dragRef.current.x;
+      const dy = event.clientY - dragRef.current.y;
+      const now = performance.now();
+      const dt = Math.max(8, now - dragRef.current.lastTime);
+      const speed = Math.hypot(dx, dy) / dt;
+      dragRef.current.speed = dragRef.current.speed * 0.65 + speed * 0.35;
+      dragRef.current.lastTime = now;
+      if (dragRef.current.speed > 2.6 && !burstRef.current.active) {
+        burstRef.current = { active: true, start: now };
+      }
+      rotateByScreenDelta(dx, dy, 0.008);
       dragRef.current.x = event.clientX;
       dragRef.current.y = event.clientY;
     }
@@ -312,13 +393,12 @@ export function HeroScene() {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const object = objectRef.current;
-    if (!object) return;
+    if (!objectRef.current) return;
     const step = 0.14;
-    if (event.key === "ArrowLeft") object.rotation.y -= step;
-    else if (event.key === "ArrowRight") object.rotation.y += step;
-    else if (event.key === "ArrowUp") object.rotation.x -= step;
-    else if (event.key === "ArrowDown") object.rotation.x += step;
+    if (event.key === "ArrowLeft") rotateByScreenDelta(-1, 0, step);
+    else if (event.key === "ArrowRight") rotateByScreenDelta(1, 0, step);
+    else if (event.key === "ArrowUp") rotateByScreenDelta(0, -1, step);
+    else if (event.key === "ArrowDown") rotateByScreenDelta(0, 1, step);
     else return;
     event.preventDefault();
     hoverRef.current = true;
@@ -336,8 +416,18 @@ export function HeroScene() {
       }}
       onPointerDown={(event) => {
         hoverRef.current = true;
-        dragRef.current = { active: true, x: event.clientX, y: event.clientY };
+        dragRef.current = {
+          active: true,
+          x: event.clientX,
+          y: event.clientY,
+          lastTime: performance.now(),
+          speed: 0,
+        };
         event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onDoubleClick={() => {
+        rippleRef.current = { active: true, start: performance.now() };
+        redrawRef.current();
       }}
       onPointerMove={handlePointerMove}
       onPointerUp={() => {
