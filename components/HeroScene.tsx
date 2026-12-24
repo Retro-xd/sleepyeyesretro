@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import * as THREE from "three";
 
 const X_AXIS = new THREE.Vector3(1, 0, 0);
@@ -25,6 +25,7 @@ export function HeroScene() {
   const rippleRef = useRef({ active: false, start: 0 });
   const hoverRef = useRef(false);
   const redrawRef = useRef<() => void>(() => {});
+  const [contextLost, setContextLost] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -38,9 +39,21 @@ export function HeroScene() {
 
     // Fraction of the box added on every side for the canvas overflow.
     const OVERFLOW = 0.25;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const maxDpr = isCoarsePointer ? 1.5 : 2;
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: !isCoarsePointer,
+        powerPreference: isCoarsePointer ? "low-power" : "default",
+      });
+    } catch {
+      queueMicrotask(() => setContextLost(true));
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     renderer.setClearColor(0x000000, 0);
@@ -316,7 +329,7 @@ export function HeroScene() {
       const over = Math.round(Math.min(w, h) * OVERFLOW);
       const canvasW = w + over * 2;
       const canvasH = h + over * 2;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxDpr));
       renderer.setSize(canvasW, canvasH, false);
       const canvas = renderer.domElement;
       canvas.style.position = "absolute";
@@ -337,21 +350,87 @@ export function HeroScene() {
     resizeObserver.observe(host);
 
     let frame = 0;
+    let isVisible = true;
+    let isPageVisible = !document.hidden;
+    let isLost = false;
+
+    const shouldRun = () => !reduced && isVisible && isPageVisible && !isLost;
+
+    const stopLoop = () => {
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
+
     const animate = (time: number) => {
+      if (!shouldRun()) {
+        frame = 0;
+        return;
+      }
       frame = window.requestAnimationFrame(animate);
       draw(time);
     };
+
+    const startLoop = () => {
+      if (shouldRun() && !frame) {
+        frame = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      isLost = true;
+      stopLoop();
+      renderer.domElement.style.visibility = "hidden";
+      setContextLost(true);
+    };
+
+    const onContextRestored = () => {
+      isLost = false;
+      renderer.domElement.style.visibility = "";
+      setContextLost(false);
+      if (reduced) draw(2400);
+      else startLoop();
+    };
+
+    const onVisibilityChange = () => {
+      isPageVisible = !document.hidden;
+      if (isPageVisible) startLoop();
+      else stopLoop();
+    };
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((entry) => entry.isIntersecting);
+        if (isVisible) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.01 }
+    );
+    intersectionObserver.observe(host);
+
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost, false);
+    renderer.domElement.addEventListener("webglcontextrestored", onContextRestored, false);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     if (reduced) {
       draw(2400);
-      redrawRef.current = () => draw(2400);
+      redrawRef.current = () => {
+        if (!isLost) draw(2400);
+      };
     } else {
-      frame = window.requestAnimationFrame(animate);
+      startLoop();
     }
 
     return () => {
-      window.cancelAnimationFrame(frame);
+      stopLoop();
       redrawRef.current = () => {};
+      intersectionObserver.disconnect();
       resizeObserver.disconnect();
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost, false);
+      renderer.domElement.removeEventListener("webglcontextrestored", onContextRestored, false);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       geometry.dispose();
       material.dispose();
       renderer.dispose();
@@ -444,6 +523,29 @@ export function HeroScene() {
       }}
       onKeyDown={handleKeyDown}
       className="relative h-full w-full cursor-grab touch-none overflow-visible outline-none focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing"
-    />
+    >
+      {contextLost && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[14%] grid grid-cols-6 grid-rows-6 gap-2 rounded-sm opacity-90"
+        >
+          {Array.from({ length: 36 }).map((_, index) => (
+            <span
+              key={index}
+              className="rounded-[2px]"
+              style={{
+                background:
+                  index === 9 || index === 22
+                    ? "var(--highlight)"
+                    : (index + Math.floor(index / 6)) % 3 === 0
+                      ? "var(--accent)"
+                      : "var(--ink)",
+                opacity: (index % 5 === 0 ? 0.85 : 0.45),
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

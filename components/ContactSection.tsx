@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useAnimationControls } from "framer-motion";
+import { motion, useAnimationControls, useDragControls } from "framer-motion";
 import { Check, Copy, GripHorizontal, RotateCcw } from "lucide-react";
 
 const EMAIL = "aleeyu011@gmail.com";
@@ -20,6 +20,7 @@ export function ContactSection({ no = "04" }: { no?: string }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const controls = useAnimationControls();
+  const dragControls = useDragControls();
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
@@ -58,25 +59,31 @@ export function ContactSection({ no = "04" }: { no?: string }) {
           <motion.div
             className={`napkin${isDragging ? " napkin--dragging" : ""}`}
             drag
+            dragControls={dragControls}
+            dragListener={false}
             dragMomentum={false}
-            dragElastic={0.12}
+            dragElastic={0.08}
             animate={controls}
             initial={{ rotate: -0.8 }}
-            whileDrag={{ scale: 1.022, rotate: 1.6, zIndex: 30 }}
+            whileDrag={{ scale: 1.018, rotate: 1.4, zIndex: 30 }}
             onDragStart={() => setIsDragging(true)}
             onDragEnd={(_, info) => {
               setIsDragging(false);
               if (Math.hypot(info.offset.x, info.offset.y) > 8) {
                 setHasMoved(true);
-                const nextTilt = Number((Math.max(-2.6, Math.min(2.6, restTilt + (info.offset.x >= 0 ? 0.9 : -0.9)))).toFixed(2));
+                const nextTilt = Number((Math.max(-2.4, Math.min(2.4, restTilt + (info.offset.x >= 0 ? 0.8 : -0.8)))).toFixed(2));
                 setRestTilt(nextTilt);
-                void controls.start({ rotate: nextTilt, transition: { type: "spring", stiffness: 280, damping: 22 } });
+                void controls.start({ rotate: nextTilt, transition: { type: "spring", stiffness: 300, damping: 24 } });
               }
             }}
           >
-            <div className="napkin__tape" aria-hidden="true" />
+            <div
+              className="napkin__tape"
+              aria-hidden="true"
+              onPointerDown={(e) => dragControls.start(e)}
+            />
 
-            <div className="napkin__bar">
+            <div className="napkin__bar" onPointerDown={(e) => dragControls.start(e)}>
               <p className="text-[0.84rem] font-medium opacity-70">{no ? `${no} / ` : ""}Contact: scribbled on a sticky note, kept on purpose</p>
               <div className="napkin__controls">
                 {hasMoved && (
@@ -93,7 +100,7 @@ export function ContactSection({ no = "04" }: { no?: string }) {
                 )}
                 <span className="napkin__hint" aria-hidden="true">
                   <GripHorizontal size={14} />
-                  drag me
+                  drag bar
                 </span>
               </div>
             </div>
