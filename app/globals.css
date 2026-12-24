@@ -3,7 +3,7 @@
 /* ------------------------------------------------------------------
    SleepyEyesRetro: a white page written in the little hours.
    Cool white paper, indigo ink, electric cobalt and a highlighter pen.
-   Instrument Serif for voice, Space Grotesk for form.
+   Fraunces for voice, Allo for form, Kalam for margin notes.
    ------------------------------------------------------------------ */
 
 :root {
@@ -24,9 +24,9 @@
   --gutter: clamp(1.25rem, 4vw, 4.5rem);
   --col: 68rem;
 
-  --font-form: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-voice: var(--font-serif), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-note: "Bradley Hand", "Segoe Print", "Comic Sans MS", "Marker Felt", cursive;
+  --font-form: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  --font-voice: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-note: var(--font-kalam), "Bradley Hand", "Segoe Print", cursive;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
@@ -85,6 +85,8 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-form);
+  font-variation-settings: "ROND" 100;
+  font-feature-settings: "calt" 1, "clig" 1;
   font-size: 1rem;
   line-height: 1.5;
   text-rendering: optimizeLegibility;
@@ -150,6 +152,7 @@ html[data-night="on"] .paper-grain {
 
 .voice {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-weight: 400;
   letter-spacing: -0.015em;
 }
@@ -161,25 +164,28 @@ html[data-night="on"] .paper-grain {
 
 .display-1 {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-weight: 400;
   font-size: clamp(2.7rem, 8.6vw, 8.2rem);
-  line-height: 0.9;
-  letter-spacing: -0.035em;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
 }
 
 .display-2 {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-weight: 400;
   font-size: clamp(2.6rem, 6.6vw, 5.8rem);
-  line-height: 0.95;
+  line-height: 1;
   letter-spacing: -0.025em;
 }
 
 .display-3 {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-weight: 400;
   font-size: clamp(2rem, 3.6vw, 3.25rem);
-  line-height: 1.02;
+  line-height: 1.04;
   letter-spacing: -0.02em;
 }
 
@@ -375,6 +381,7 @@ html[data-night="on"] .nav-pill::before {
 
 .wordmark {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: 1.35rem;
   line-height: 1;
   letter-spacing: -0.01em;
@@ -383,6 +390,7 @@ html[data-night="on"] .nav-pill::before {
 
 .wordmark sup {
   font-family: var(--font-form);
+  font-variation-settings: "ROND" 100;
   font-size: 0.55rem;
   margin-left: 0.15em;
   vertical-align: top;
@@ -523,6 +531,7 @@ html[data-night="on"] .mobile-nav::before {
   justify-content: space-between;
   padding: 0.9rem 0;
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: 1.55rem;
   line-height: 1.1;
   letter-spacing: -0.015em;
@@ -778,6 +787,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .plate__no {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-style: italic;
   font-size: 1.6rem;
   line-height: 1;
@@ -803,8 +813,9 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .plate__head {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: clamp(2.3rem, 5.2vw, 4.9rem);
-  line-height: 0.98;
+  line-height: 1.02;
   letter-spacing: -0.025em;
   max-width: 18ch;
 }
@@ -839,6 +850,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .ruled-row__no {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-style: italic;
   font-size: 1.15rem;
   color: var(--ghost);
@@ -854,6 +866,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .ruled-row__title {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: clamp(2rem, 3.9vw, 3.25rem);
   line-height: 1.04;
   letter-spacing: -0.02em;
@@ -948,6 +961,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .index-row__no {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-style: italic;
   font-size: 1.15rem;
   color: var(--ghost);
@@ -956,6 +970,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .index-row__title {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: clamp(2.2rem, 5.2vw, 4.4rem);
   line-height: 0.98;
   letter-spacing: -0.024em;
@@ -1100,6 +1115,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 .tally__val {
   min-width: 0;
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: clamp(1.3rem, 1.9vw, 1.7rem);
   line-height: 1.2;
   overflow-wrap: break-word;
@@ -1157,6 +1173,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .desk__name em {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: 1.35rem;
 }
 
@@ -1187,21 +1204,129 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
   transform: rotate(0deg) translateY(-3px);
 }
 
-/* the contact note, scribbled on highlighter yellow */
+/* the contact note, scribbled on a movable highlighter-yellow sticky note */
+.napkin-slot {
+  position: relative;
+}
+
+.napkin-ghost {
+  position: absolute;
+  inset: 0;
+  border: 1.5px dashed color-mix(in srgb, var(--ghost) 55%, transparent);
+  border-radius: 6px 28px 8px 24px / 24px 8px 28px 6px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: rotate(-0.8deg);
+  transition: opacity 280ms ease;
+}
+
+.napkin-ghost--visible {
+  opacity: 1;
+}
+
+.napkin-ghost__label {
+  font-family: var(--font-note);
+  font-size: 1.05rem;
+  color: var(--ghost);
+  opacity: 0.85;
+}
+
 .napkin {
   position: relative;
+  z-index: 2;
   background: var(--highlight);
   color: var(--highlight-ink);
   border-radius: 6px 28px 8px 24px / 24px 8px 28px 6px;
   padding: clamp(2rem, 5vw, 5rem) clamp(1.5rem, 5vw, 5rem) clamp(1.75rem, 4vw, 3.75rem);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--highlight-ink) 20%, transparent), 0 30px 60px -30px rgba(17, 19, 32, 0.45);
-  transform: rotate(-0.8deg);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: box-shadow 260ms var(--ease-out);
+  will-change: transform;
+}
+
+.napkin--dragging {
+  cursor: grabbing;
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--highlight-ink) 18%, transparent),
+    0 46px 90px -28px rgba(17, 19, 32, 0.58),
+    0 14px 28px -12px rgba(17, 19, 32, 0.25);
+}
+
+.napkin__tape {
+  position: absolute;
+  top: -0.9rem;
+  left: 50%;
+  width: clamp(6rem, 14vw, 9rem);
+  height: 1.9rem;
+  transform: translateX(-50%) rotate(-1.5deg);
+  background: color-mix(in srgb, #ffffff 55%, rgba(255, 248, 214, 0.72));
+  border: 1px solid color-mix(in srgb, var(--highlight-ink) 10%, transparent);
+  box-shadow: 0 4px 10px -4px rgba(17, 19, 32, 0.16);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  transition: opacity 220ms ease, transform 260ms var(--ease-out);
+}
+
+.napkin--dragging .napkin__tape {
+  opacity: 0.45;
+  transform: translateX(-50%) translateY(-4px) rotate(2deg);
+}
+
+.napkin__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.napkin__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.napkin__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-note);
+  font-size: 0.98rem;
+  line-height: 1;
+  color: color-mix(in srgb, var(--highlight-ink) 62%, transparent);
+  pointer-events: none;
+}
+
+.napkin__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--highlight-ink) 35%, transparent);
+  background: color-mix(in srgb, var(--highlight-ink) 8%, transparent);
+  color: var(--highlight-ink);
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.napkin__chip:hover {
+  background: var(--highlight-ink);
+  color: var(--highlight);
 }
 
 .napkin__big {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: clamp(2.6rem, 7.6vw, 7.2rem);
-  line-height: 0.92;
+  line-height: 0.96;
   letter-spacing: -0.03em;
 }
 
@@ -1255,9 +1380,10 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .colophon__mark {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: clamp(2.1rem, 8.2vw, 7.4rem);
-  line-height: 0.86;
-  letter-spacing: -0.035em;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
   white-space: nowrap;
   padding-bottom: 0.06em;
 }
@@ -1332,6 +1458,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .highlight-grid h3 {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: 1.6rem;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -1371,6 +1498,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .pager span {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: clamp(1.8rem, 3.6vw, 3rem);
   line-height: 1;
   transition: transform 500ms var(--ease-out), color 300ms ease;
@@ -1414,6 +1542,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .cv-row__when {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-style: italic;
   font-size: 1.2rem;
   color: var(--soft);
@@ -1421,6 +1550,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .cv-row__what {
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: clamp(1.5rem, 2.6vw, 2.1rem);
   line-height: 1.05;
   letter-spacing: -0.015em;
@@ -1428,6 +1558,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 
 .cv-row__what p {
   font-family: var(--font-form);
+  font-variation-settings: "ROND" 100;
   font-size: 0.95rem;
   line-height: 1.6;
   color: var(--soft);
@@ -1510,6 +1641,7 @@ html[data-night="on"] .mobile-nav__link + .mobile-nav__link {
 .wake-curtain p {
   position: relative;
   font-family: var(--font-voice);
+  font-variation-settings: "SOFT" 100, "WONK" 0;
   font-size: clamp(1.8rem, 4vw, 3.2rem);
   color: #eef0ff;
   z-index: 1;

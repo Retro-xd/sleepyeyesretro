@@ -1,26 +1,38 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Kalam } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
 import { PortfolioShell } from "@/components/PortfolioShell";
 import "./globals.css";
 
-const instrumentSerif = localFont({
-  src: [
-    { path: "./fonts/instrument-serif-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/instrument-serif-400-italic.woff2", weight: "400", style: "italic" },
-  ],
-  variable: "--font-serif",
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["SOFT", "WONK", "opsz"],
+  variable: "--font-fraunces",
   display: "swap",
   fallback: ["Iowan Old Style", "Palatino Linotype", "Georgia", "serif"],
 });
 
-const spaceGrotesk = localFont({
-  src: "./fonts/space-grotesk-var.woff2",
-  weight: "300 700",
-  variable: "--font-grotesk",
+const allo = localFont({
+  src: [
+    { path: "./fonts/AlloVariable.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/Allo-Oblique.woff2", weight: "400", style: "italic" },
+    { path: "./fonts/Allo-MediumOblique.woff2", weight: "500", style: "italic" },
+    { path: "./fonts/Allo-BoldOblique.woff2", weight: "700", style: "italic" },
+  ],
+  variable: "--font-allo",
   display: "swap",
   fallback: ["system-ui", "Segoe UI", "sans-serif"],
+});
+
+const kalam = Kalam({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-kalam",
+  display: "swap",
+  fallback: ["Bradley Hand", "Segoe Print", "cursive"],
 });
 
 export const metadata: Metadata = {
@@ -53,7 +65,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       suppressHydrationWarning
       data-night="off"
-      className={`${instrumentSerif.variable} ${spaceGrotesk.variable}`}
+      className={`${fraunces.variable} ${allo.variable} ${kalam.variable}`}
     >
       <body>
         <PortfolioShell>{children}</PortfolioShell>

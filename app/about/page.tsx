@@ -145,10 +145,13 @@ export default function AboutPage() {
               ))}
             </div>
           </div>
-          <div className="chalk mt-12 grid gap-8 border-t border-dashed border-[color-mix(in_srgb,#ece7d6_24%,transparent)] pt-8 sm:grid-cols-3">
+          <div className="chalk mt-12 grid gap-x-10 gap-y-8 border-t border-dashed border-[color-mix(in_srgb,#ece7d6_24%,transparent)] pt-8 sm:grid-cols-3">
             {proof.map((item) => (
-              <div key={item.value}>
-                <p className="voice text-[clamp(2.8rem,5vw,4.4rem)] leading-none" style={{ color: "var(--chalk-accent)" }}>
+              <div key={item.value} className="min-w-0">
+                <p
+                  className="voice whitespace-nowrap text-[clamp(1.95rem,3.1vw,2.9rem)] leading-[1.02] tracking-[-0.03em]"
+                  style={{ color: "var(--chalk-accent)" }}
+                >
                   {item.value}
                 </p>
                 <p className="mt-2 max-w-[22ch] text-[0.9rem] opacity-80">{item.label}</p>
